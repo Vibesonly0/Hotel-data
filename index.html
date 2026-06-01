@@ -1,0 +1,1153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ENDLESS INN (Data Saver)</title>
+  <style>
+    :root{
+      --bg:#070b16;
+      --card: rgba(17,27,49,.72);
+      --muted:#93a4c7;
+      --text:#eaf1ff;
+      --line:rgba(255,255,255,.10);
+      --shadow: 0 18px 45px rgba(0,0,0,.40);
+      --radius:18px;
+
+      --good:#2dd4bf;
+      --warn:#fbbf24;
+      --bad:#fb7185;
+      --accent:#60a5fa;
+      --accent2:#a78bfa;
+
+      --grad1: linear-gradient(135deg, rgba(96,165,250,.35), rgba(167,139,250,.22));
+      --grad2: linear-gradient(135deg, rgba(45,212,191,.24), rgba(45,212,191,.10));
+      --grad3: linear-gradient(135deg, rgba(251,191,36,.26), rgba(251,191,36,.10));
+      --grad4: linear-gradient(135deg, rgba(251,113,133,.22), rgba(251,113,133,.08));
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background:
+        radial-gradient(1100px 560px at 15% 10%, rgba(96,165,250,.22), transparent 60%),
+        radial-gradient(900px 520px at 85% 20%, rgba(167,139,250,.18), transparent 58%),
+        radial-gradient(800px 420px at 50% 95%, rgba(45,212,191,.10), transparent 60%),
+        var(--bg);
+      color:var(--text);
+      min-height:100vh;
+    }
+
+    header{
+      padding:18px 16px;
+      border-bottom:1px solid var(--line);
+      position:sticky;
+      top:0;
+      backdrop-filter: blur(10px);
+      background: rgba(7,11,22,.62);
+      z-index:10;
+    }
+
+    .wrap{max-width:1120px;margin:0 auto;padding:0 12px}
+    .topbar{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    }
+
+    .brand{
+      display:flex;align-items:center;gap:12px;
+      font-weight:900;letter-spacing:.2px;
+    }
+
+    .logo{
+      width:42px;height:42px;border-radius:14px;
+      background: linear-gradient(135deg, rgba(96,165,250,.95), rgba(167,139,250,.95));
+      box-shadow: 0 12px 28px rgba(96,165,250,.20);
+      display:grid;place-items:center;
+      border:1px solid rgba(255,255,255,.18);
+      flex:0 0 auto;
+    }
+    .logo svg{opacity:.95}
+
+    nav{
+      display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+    }
+    .tab{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:14px;
+      cursor:pointer;
+      user-select:none;
+      transition:.15s transform, .15s background, .15s border;
+      font-weight:800;
+      font-size:14px;
+    }
+    .tab:hover{transform: translateY(-1px); background: rgba(255,255,255,.07)}
+    .tab.active{
+      border-color: rgba(96,165,250,.55);
+      background: rgba(96,165,250,.18);
+      box-shadow: 0 12px 28px rgba(96,165,250,.12);
+    }
+
+    .hero{
+      padding:18px 0 6px;
+      display:grid;
+      grid-template-columns: 1.3fr .7fr;
+      gap:14px;
+      align-items:stretch;
+    }
+    @media(max-width:900px){
+      .hero{grid-template-columns:1fr}
+    }
+
+    .heroCard{
+      background: rgba(255,255,255,.02);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      padding:16px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    .heroCard:before{
+      content:"";
+      position:absolute;inset:-1px;
+      background: radial-gradient(600px 180px at 20% 20%, rgba(96,165,250,.18), transparent 60%),
+                  radial-gradient(500px 200px at 80% 10%, rgba(167,139,250,.12), transparent 55%);
+      pointer-events:none;
+    }
+    .heroInner{position:relative}
+
+    .heroTitle{
+      font-size:22px;font-weight:1000;letter-spacing:.2px;margin:0 0 6px;
+    }
+    .heroSub{
+      margin:0;
+      color:var(--muted);
+      font-size:13.5px;
+      line-height:1.55;
+    }
+
+    .statsGrid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:12px;
+    }
+
+    .stat{
+      background: var(--grad1);
+      border:1px solid rgba(96,165,250,.45);
+      border-radius: var(--radius);
+      padding:14px;
+    }
+    .stat .k{color:var(--muted);font-weight:900;font-size:12px}
+    .stat .v{font-weight:1100;font-size:22px;margin-top:6px;letter-spacing:.2px}
+    .stat .s{color:rgba(234,241,255,.85);font-size:12.5px;margin-top:4px;line-height:1.35}
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:16px;
+      padding:16px 0;
+    }
+    @media(max-width:900px){
+      .grid{grid-template-columns:1fr}
+    }
+
+    .card{
+      background: var(--card);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:14px 16px;
+      border-bottom:1px solid var(--line);
+      display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    }
+    .card .hd h2{margin:0;font-size:16px}
+    .pill{
+      font-size:12px;
+      color:var(--muted);
+      border:1px solid var(--line);
+      padding:6px 10px;
+      border-radius:999px;
+      background: rgba(255,255,255,.03);
+      font-weight:900;
+    }
+
+    .bd{padding:16px}
+    label{
+      display:block;
+      font-size:13px;
+      color:var(--muted);
+      margin-bottom:6px;
+      font-weight:800;
+    }
+    input, select, textarea{
+      width:100%;
+      padding:11px 12px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      color:var(--text);
+      outline:none;
+      transition:.15s border, .15s background;
+    }
+    input:focus, select:focus, textarea:focus{
+      border-color: rgba(96,165,250,.60);
+      background: rgba(0,0,0,.26);
+    }
+    textarea{min-height:92px;resize:vertical}
+
+    .form{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+    @media(max-width:560px){
+      .form{grid-template-columns:1fr}
+    }
+    .colspan{grid-column: 1 / -1}
+
+    .actions{
+      display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;
+    }
+    button{
+      cursor:pointer;
+      border-radius:14px;
+      border:1px solid var(--line);
+      padding:12px 14px;
+      font-weight:950;
+      background: rgba(255,255,255,.05);
+      color:var(--text);
+      transition:.15s transform, .15s background, .15s border, .15s opacity;
+    }
+    button:hover{transform: translateY(-1px); background: rgba(255,255,255,.08)}
+    button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+    .primary{background: var(--grad1); border-color: rgba(96,165,250,.50)}
+    .good{background: var(--grad2); border-color: rgba(45,212,191,.45)}
+    .warn{background: var(--grad3); border-color: rgba(251,191,36,.55)}
+    .danger{background: var(--grad4); border-color: rgba(251,113,133,.55)}
+
+    .list{display:flex;flex-direction:column;gap:10px}
+    .item{
+      padding:12px 12px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      border-radius:16px;
+    }
+    .item .row{
+      display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    }
+    .item .name{font-weight:1100;letter-spacing:.2px}
+    .meta{
+      margin-top:6px;color:var(--muted);font-size:13px;line-height:1.35
+    }
+    .tag{
+      font-size:12px;
+      border-radius:999px;
+      padding:6px 10px;
+      border:1px solid var(--line);
+      color:var(--muted);
+      background: rgba(255,255,255,.03);
+      font-weight:950;
+      white-space:nowrap;
+    }
+    .tag.in{color:rgba(45,212,191,1);border-color:rgba(45,212,191,.38);background: rgba(45,212,191,.12)}
+    .tag.open{color:rgba(96,165,250,1);border-color:rgba(96,165,250,.38);background: rgba(96,165,250,.12)}
+    .tag.out{color:rgba(251,191,36,1);border-color:rgba(251,191,36,.38);background: rgba(251,191,36,.12)}
+    .tag.pay{color:rgba(167,139,250,1);border-color:rgba(167,139,250,.40);background: rgba(167,139,250,.12)}
+
+    .searchRow{
+      display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+    }
+    .searchRow input{max-width:520px}
+    .rightBtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      overflow:hidden;
+      border-radius:16px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+    }
+    th, td{
+      text-align:left;
+      padding:10px 12px;
+      border-bottom:1px solid var(--line);
+      font-size:13px;
+      vertical-align:top;
+    }
+    th{
+      color:var(--muted);
+      font-weight:1000;
+      background: rgba(255,255,255,.03);
+    }
+    tr:last-child td{border-bottom:none}
+
+    .smallBtn{
+      padding:8px 10px;border-radius:12px;font-size:13px;
+      font-weight:950;
+    }
+
+    .empty{
+      padding:18px;
+      color:var(--muted);
+      border:1px dashed rgba(255,255,255,.16);
+      border-radius:14px;
+      background: rgba(255,255,255,.02);
+      line-height:1.45;
+    }
+
+    .foot{
+      padding:18px 0 30px;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .reviewsWrap{
+      margin-top:18px;
+      padding:0 0 4px;
+    }
+
+    .reviewsGrid{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap:12px;
+    }
+    @media(max-width:980px){
+      .reviewsGrid{grid-template-columns:1fr}
+    }
+
+    .review{
+      background: rgba(255,255,255,.02);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      padding:14px;
+      box-shadow: 0 10px 25px rgba(0,0,0,.22);
+    }
+    .stars{color:#fbbf24;font-weight:1200; letter-spacing:1px}
+    .review .name{font-weight:1100;margin-top:8px}
+    .review .txt{margin-top:6px;color:var(--muted);font-size:13px;line-height:1.55}
+
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12px;
+      border:1px solid var(--line);
+      padding:3px 8px;border-radius:10px;background: rgba(255,255,255,.03);color:var(--text)
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="wrap topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M4 11.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.5" stroke="white" stroke-opacity=".95" stroke-width="2" stroke-linecap="round"/>
+          <path d="M3 11.5 12 4l9 7.5" stroke="white" stroke-opacity=".95" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M9.5 21v-7h5v7" stroke="white" stroke-opacity=".95" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        Data Saver Hotel
+        <div style="font-size:12px;color:var(--muted);font-weight:900">Check-in / Guest History + Budget</div>
+      </div>
+    </div>
+
+    <nav>
+      <div class="tab active" id="tabBookings" role="button" tabindex="0">Active Guests</div>
+      <div class="tab" id="tabHistory" role="button" tabindex="0">History</div>
+      <!-- Settings tab removed -->
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="heroCard">
+      <div class="heroInner">
+        <h1 class="heroTitle">DATA SAVER </h1>
+        <p class="heroSub">
+          Where comfort knows no bounds, and your stay feels infinite.
+        </p>
+        <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <span class="kbd">Tip</span>
+          <span class="heroSub" style="margin:0"> <b>Check-in & Save</b>.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="statsGrid">
+      <div class="stat">
+        <div class="k">Total Budget (Sum of Price)</div>
+        <div class="v" id="totalBudgetV">PKR 0</div>
+        <div class="s" id="budgetSub">Calculated from all saved records (active + history).</div>
+      </div>
+      <div class="stat" style="background: var(--grad2); border-color: rgba(45,212,191,.45)">
+        <div class="k">Active Guests</div>
+        <div class="v" id="activeBudgetCount">0</div>
+        <div class="s">Currently checked-in (not checked-out).</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <!-- LEFT: FORM -->
+    <div class="card" id="panelForm">
+      <div class="hd">
+        <h2 id="formTitle">New Guest Check-in</h2>
+        <div class="pill" id="formModePill">Mode: Check-in</div>
+      </div>
+
+      <div class="bd">
+        <div class="form">
+          <div>
+            <label for="fullName">Guest Name</label>
+            <input id="fullName" type="text" placeholder="e.g., Ahmed Khan" autocomplete="name" />
+          </div>
+          <div>
+            <label for="phone">Phone (optional)</label>
+            <input id="phone" type="text" placeholder="e.g., 555-123-4567" autocomplete="tel" />
+          </div>
+
+          <div>
+            <label for="roomNumber">Room Number</label>
+            <input id="roomNumber" type="text" placeholder="e.g., 101" />
+          </div>
+
+          <div>
+            <label for="idNumber">National/ID (optional)</label>
+            <input id="idNumber" type="text" placeholder="e.g., Passport/ID" />
+          </div>
+
+          <div class="colspan">
+            <label for="checkInDate">Check-in Date</label>
+            <input id="checkInDate" type="date" />
+          </div>
+
+          <div class="colspan">
+            <label for="price">Price / Amount (optional) <span style="color:var(--muted);font-weight:900">(PKR)</span></label>
+            <input id="price" type="number" inputmode="decimal" placeholder="e.g., 120" min="0" step="0.01" />
+          </div>
+
+          <div class="colspan">
+            <label for="notes">Notes (optional)</label>
+            <textarea id="notes" placeholder="Any special request, payment notes, etc."></textarea>
+          </div>
+
+          <!-- NEW: Customer Review input -->
+          <div class="colspan">
+            <label for="customerReview">Customer Review (customer khud dein) <span style="color:var(--muted);font-weight:900">(saved + shown)</span></label>
+            <textarea id="customerReview" placeholder="e.g., Clean room, good service, will visit again..."></textarea>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="btnCheckIn">✅ Check-in & Save</button>
+          <button class="warn" id="btnPrefill">↩︎ Use Latest Guest</button>
+          <button class="danger" id="btnClearForm">Clear</button>
+        </div>
+
+        <div style="margin-top:14px;color:var(--muted);font-size:13px;line-height:1.5">
+          <b>Edit:</b> Tap <b>Edit</b> from a record to load it into this form.
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: LIST -->
+    <div class="card" id="panelList">
+      <div class="hd">
+        <h2 id="listTitle">Active Guests</h2>
+        <div class="pill" id="activeCountPill">0 active</div>
+      </div>
+
+      <div class="bd">
+        <div class="searchRow">
+          <input id="searchActive" type="text" placeholder="Search active guests by name or room..." />
+          <div class="rightBtns">
+            <button class="smallBtn primary" id="btnExport">Export CSV</button>
+            <button class="smallBtn danger" id="btnResetAll" title="Clears all stored history on this device">Reset All</button>
+          </div>
+        </div>
+
+        <div style="height:12px"></div>
+        <div class="list" id="activeList"></div>
+
+        <div class="empty" id="activeEmpty" style="display:none">
+          No active guests yet.
+          <div style="margin-top:6px">Use the left form to check-in and save history.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HISTORY PANEL -->
+  <section class="card" style="display:none" id="panelHistory">
+    <div class="hd">
+      <h2>Guest History (Saved Log)</h2>
+      <div class="pill" id="historyCountPill">0 records</div>
+    </div>
+
+    <div class="bd">
+      <div class="searchRow">
+        <input id="searchHistory" type="text" placeholder="Search history by name, room, or ID..." />
+        <div class="rightBtns">
+          <button class="smallBtn primary" id="btnExportHistory">Export CSV</button>
+        </div>
+      </div>
+
+      <div style="height:12px"></div>
+
+      <div style="overflow:auto">
+        <table aria-label="Guest history table">
+          <thead>
+            <tr>
+              <th>Guest</th>
+              <th>Room</th>
+              <th>Status</th>
+              <th>Check-in</th>
+              <th>Check-out</th>
+              <th>Price (PKR)</th>
+              <th>Notes</th>
+              <th>Customer Review</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="historyTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="empty" id="historyEmpty" style="display:none;margin-top:14px">
+        No history found.
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section class="reviewsWrap" aria-label="Customers reviews">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px">
+      <div>
+        <h2 style="margin:0;font-size:16px;font-weight:1100">Customers Reviews</h2>
+        <p style="margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.5">
+          Customer's feedback
+        </p>
+      </div>
+      <div class="pill" id="reviewsCountPill">0 reviews</div>
+    </div>
+
+    <div class="reviewsGrid" style="margin-top:12px" id="reviewsGrid">
+      <!-- dynamic -->
+    </div>
+
+    <div class="empty" id="reviewsEmpty" style="display:none;margin-top:12px">
+      No customer reviews yet.
+      <div style="margin-top:6px">Empty.</div>
+    </div>
+  </section>
+
+  <div class="foot">
+    © 2026 Data Saver Hotel. 
+  </div>
+</main>
+
+<script>
+  // ===== Storage (local device) =====
+  const STORAGE_KEY = "hotel_guest_history_v1";
+
+  function loadAll() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveAll(records) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  }
+
+  function uid() {
+    return "g_" + Math.random().toString(16).slice(2) + "_" + Date.now();
+  }
+
+  function todayISO() {
+    const dt = new Date();
+    const yyyy = dt.getFullYear();
+    const mm = String(dt.getMonth() + 1).padStart(2, "0");
+    const dd = String(dt.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
+  function formatDate(d) {
+    if (!d) return "-";
+    return d;
+  }
+
+  function toNumberOrZero(v) {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  // ===== App state =====
+  let records = loadAll();
+
+  // ===== Elements =====
+  const tabBookings = document.getElementById("tabBookings");
+  const tabHistory = document.getElementById("tabHistory");
+
+  const panelForm = document.getElementById("panelForm");
+  const panelList = document.getElementById("panelList");
+  const panelHistory = document.getElementById("panelHistory");
+
+  const formModePill = document.getElementById("formModePill");
+  const formTitle = document.getElementById("formTitle");
+
+  const fullName = document.getElementById("fullName");
+  const phone = document.getElementById("phone");
+  const roomNumber = document.getElementById("roomNumber");
+  const idNumber = document.getElementById("idNumber");
+  const checkInDate = document.getElementById("checkInDate");
+  const notes = document.getElementById("notes");
+  const price = document.getElementById("price");
+
+  // NEW
+  const customerReview = document.getElementById("customerReview");
+
+  const btnCheckIn = document.getElementById("btnCheckIn");
+  const btnPrefill = document.getElementById("btnPrefill");
+  const btnClearForm = document.getElementById("btnClearForm");
+
+  const activeList = document.getElementById("activeList");
+  const activeEmpty = document.getElementById("activeEmpty");
+  const activeCountPill = document.getElementById("activeCountPill");
+  const searchActive = document.getElementById("searchActive");
+
+  const historyTbody = document.getElementById("historyTbody");
+  const historyEmpty = document.getElementById("historyEmpty");
+  const historyCountPill = document.getElementById("historyCountPill");
+  const searchHistory = document.getElementById("searchHistory");
+
+  const btnExport = document.getElementById("btnExport");
+  const btnExportHistory = document.getElementById("btnExportHistory");
+  const btnResetAll = document.getElementById("btnResetAll");
+
+  const totalBudgetV = document.getElementById("totalBudgetV");
+  const activeBudgetCount = document.getElementById("activeBudgetCount");
+
+  // Reviews UI
+  const reviewsGrid = document.getElementById("reviewsGrid");
+  const reviewsEmpty = document.getElementById("reviewsEmpty");
+  const reviewsCountPill = document.getElementById("reviewsCountPill");
+
+  // ===== Edit mode =====
+  let editId = null;
+
+  function setModeCheckIn() {
+    editId = null;
+    formModePill.textContent = "Mode: Check-in";
+    formTitle.textContent = "New Guest Check-in";
+    btnCheckIn.textContent = "✅ Check-in & Save";
+  }
+
+  function setModeEdit(record) {
+    editId = record.id;
+    formModePill.textContent = "Mode: Edit";
+    formTitle.textContent = "Edit Guest Record";
+    btnCheckIn.textContent = "💾 Save Changes";
+
+    fullName.value = record.fullName || "";
+    phone.value = record.phone || "";
+    roomNumber.value = record.roomNumber || "";
+    idNumber.value = record.idNumber || "";
+    checkInDate.value = record.checkInDate || todayISO();
+    notes.value = record.notes || "";
+    price.value = (record.price !== undefined && record.price !== null) ? record.price : "";
+    customerReview.value = record.customerReview || "";
+  }
+
+  // ===== Tabs =====
+  function setTab(which) {
+    tabBookings.classList.toggle("active", which === "bookings");
+    tabHistory.classList.toggle("active", which === "history");
+
+    panelHistory.style.display = (which === "history") ? "block" : "none";
+    panelForm.style.display = (which === "bookings") ? "block" : "none";
+    panelList.style.display = (which === "bookings") ? "block" : "none";
+
+    if (which === "history") renderHistory();
+    if (which === "bookings") renderActive();
+  }
+
+  // ===== Validation =====
+  function getFormData() {
+    return {
+      fullName: fullName.value.trim(),
+      phone: phone.value.trim(),
+      roomNumber: roomNumber.value.trim(),
+      idNumber: idNumber.value.trim(),
+      checkInDate: checkInDate.value,
+      notes: notes.value.trim(),
+      price: price.value === "" ? "" : price.value,
+      customerReview: customerReview.value.trim()
+    };
+  }
+
+  function validate(data) {
+    if (!data.fullName) return "Guest name is required.";
+    if (!data.roomNumber) return "Room number is required.";
+    if (!data.checkInDate) return "Check-in date is required.";
+    return null;
+  }
+
+  // Prevent duplicate active bookings in same room (simple rule)
+  function activeInSameRoom(data, ignoreId = null) {
+    return records.find(r =>
+      r.roomNumber === data.roomNumber &&
+      !r.checkOutDate &&
+      r.id !== ignoreId
+    );
+  }
+
+  // ===== Actions =====
+  function addCheckInOrSaveEdit() {
+    const data = getFormData();
+    const err = validate(data);
+    if (err) return alert(err);
+
+    const priceNum = data.price === "" ? 0 : toNumberOrZero(data.price);
+
+    // Duplicate room rule only when creating new record
+    if (!editId) {
+      const exists = activeInSameRoom(data, null);
+      if (exists) return alert(`Room ${data.roomNumber} already has an active guest. Check-out first.`);
+    }
+
+    if (!editId) {
+      const rec = {
+        id: uid(),
+        fullName: data.fullName,
+        phone: data.phone || "",
+        roomNumber: data.roomNumber,
+        idNumber: data.idNumber || "",
+        checkInDate: data.checkInDate,
+        checkOutDate: "",
+        status: "IN",
+        notes: data.notes || "",
+        price: priceNum,
+        customerReview: data.customerReview || "",
+        createdAt: Date.now()
+      };
+
+      records.unshift(rec);
+      saveAll(records);
+      clearForm();
+      renderActive();
+      renderHistoryIfVisible();
+      recalcStats();
+      renderReviews();
+      setModeCheckIn();
+      return;
+    }
+
+    // Save edit
+    const rec = records.find(r => r.id === editId);
+    if (!rec) {
+      setModeCheckIn();
+      return;
+    }
+
+    // If editing room number, keep duplicate active room rule:
+    if (!rec.checkOutDate) {
+      const conflict = activeInSameRoom(data, rec.id);
+      if (conflict) return alert(`Room ${data.roomNumber} already has an active guest. Check-out first.`);
+    }
+
+    rec.fullName = data.fullName;
+    rec.phone = data.phone || "";
+    rec.roomNumber = data.roomNumber;
+    rec.idNumber = data.idNumber || "";
+    rec.checkInDate = data.checkInDate;
+    rec.notes = data.notes || "";
+    rec.price = priceNum;
+    rec.customerReview = data.customerReview || "";
+
+    saveAll(records);
+    clearForm();
+    renderActive();
+    renderHistoryIfVisible();
+    recalcStats();
+    renderReviews();
+    setModeCheckIn();
+  }
+
+  function clearForm() {
+    setModeCheckIn();
+    fullName.value = "";
+    phone.value = "";
+    roomNumber.value = "";
+    idNumber.value = "";
+    checkInDate.value = todayISO();
+    notes.value = "";
+    price.value = "";
+    customerReview.value = "";
+  }
+
+  function useLatestGuest() {
+    const latest = records[0];
+    if (!latest) return alert("No saved guests yet.");
+
+    fullName.value = latest.fullName || "";
+    phone.value = latest.phone || "";
+    roomNumber.value = latest.roomNumber || "";
+    idNumber.value = latest.idNumber || "";
+    notes.value = latest.notes || "";
+    price.value = (latest.price !== undefined && latest.price !== null) ? latest.price : "";
+    customerReview.value = latest.customerReview || "";
+    checkInDate.value = todayISO();
+    fullName.focus();
+  }
+
+  function checkOut(recordId) {
+    const rec = records.find(r => r.id === recordId);
+    if (!rec) return;
+    if (rec.checkOutDate) return alert("This guest is already checked out.");
+
+    rec.checkOutDate = todayISO();
+    rec.status = "OUT";
+
+    saveAll(records);
+    renderActive();
+    renderHistoryIfVisible();
+    recalcStats();
+    renderReviews();
+  }
+
+  function deleteRecord(recordId) {
+    const idx = records.findIndex(r => r.id === recordId);
+    if (idx === -1) return;
+    if (!confirm("Delete this record from history?")) return;
+
+    records.splice(idx, 1);
+    saveAll(records);
+    renderActive();
+    renderHistoryIfVisible();
+    recalcStats();
+    renderReviews();
+  }
+
+  function startEdit(recordId) {
+    const rec = records.find(r => r.id === recordId);
+    if (!rec) return;
+    // Switch back to bookings panel so user can edit with the form
+    setTab("bookings");
+    setModeEdit(rec);
+    roomNumber.focus();
+  }
+
+  // ===== Render =====
+  function renderActive() {
+    const q = (searchActive.value || "").toLowerCase();
+    const active = records.filter(r => !r.checkOutDate);
+
+    const filtered = active.filter(r => {
+      const hay = `${r.fullName} ${r.roomNumber} ${r.idNumber} ${r.phone}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    activeCountPill.textContent = `${active.length} active`;
+    // activeBudgetCount is updated by recalcStats(), but keep consistent:
+    activeBudgetCount.textContent = active.length;
+
+    activeList.innerHTML = "";
+    if (filtered.length === 0) {
+      activeEmpty.style.display = "block";
+      return;
+    }
+    activeEmpty.style.display = "none";
+
+    for (const r of filtered) {
+      const div = document.createElement("div");
+      div.className = "item";
+
+      const name = document.createElement("div");
+      name.className = "name";
+      name.textContent = r.fullName;
+
+      const statusTag = document.createElement("div");
+      statusTag.className = "tag in";
+      statusTag.textContent = "IN";
+
+      const priceTag = document.createElement("div");
+      priceTag.className = "tag pay";
+      const p = toNumberOrZero(r.price);
+      priceTag.textContent = p > 0 ? `Price: ${p} PKR` : "Price: -";
+
+      const rowTop = document.createElement("div");
+      rowTop.className = "row";
+      rowTop.appendChild(name);
+      rowTop.appendChild(statusTag);
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.innerHTML = `
+        <div><b>Room:</b> ${escapeHtml(r.roomNumber)}</div>
+        <div><b>Check-in:</b> ${escapeHtml(formatDate(r.checkInDate))}</div>
+        ${r.phone ? `<div><b>Phone:</b> ${escapeHtml(r.phone)}</div>` : ``}
+        ${r.idNumber ? `<div><b>ID:</b> ${escapeHtml(r.idNumber)}</div>` : ``}
+        ${r.notes ? `<div><b>Notes:</b> ${escapeHtml(r.notes)}</div>` : ``}
+        ${
+          r.customerReview
+            ? `<div style="margin-top:6px"><b>Review:</b> ${escapeHtml(r.customerReview)}</div>`
+            : ``
+        }
+      `;
+
+      const actionsRow = document.createElement("div");
+      actionsRow.className = "actions";
+      actionsRow.style.marginTop = "10px";
+
+      const btnOut = document.createElement("button");
+      btnOut.className = "good";
+      btnOut.textContent = "✅ Check-out (save)";
+      btnOut.onclick = () => checkOut(r.id);
+
+      const btnEdit = document.createElement("button");
+      btnEdit.className = "primary";
+      btnEdit.textContent = "✏️ Edit";
+      btnEdit.onclick = () => startEdit(r.id);
+
+      const btnDel = document.createElement("button");
+      btnDel.className = "danger";
+      btnDel.textContent = "🗑️ Delete";
+      btnDel.onclick = () => deleteRecord(r.id);
+
+      actionsRow.appendChild(btnOut);
+      actionsRow.appendChild(btnEdit);
+      actionsRow.appendChild(btnDel);
+
+      div.appendChild(rowTop);
+      div.appendChild(meta);
+
+      const tagRow = document.createElement("div");
+      tagRow.style.marginTop = "10px";
+      tagRow.appendChild(priceTag);
+      div.appendChild(tagRow);
+
+      div.appendChild(actionsRow);
+
+      activeList.appendChild(div);
+    }
+  }
+
+  function renderHistoryIfVisible() {
+    if (panelHistory.style.display !== "none") renderHistory();
+  }
+
+  function renderHistory() {
+    const q = (searchHistory.value || "").toLowerCase();
+
+    const filtered = records.filter(r => {
+      const hay = `${r.fullName} ${r.roomNumber} ${r.idNumber} ${r.phone} ${r.notes} ${r.customerReview} ${r.checkInDate} ${r.checkOutDate}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    historyCountPill.textContent = `${records.length} records`;
+
+    historyTbody.innerHTML = "";
+    if (filtered.length === 0) {
+      historyEmpty.style.display = "block";
+      return;
+    }
+    historyEmpty.style.display = "none";
+
+    for (const r of filtered) {
+      const tr = document.createElement("tr");
+
+      const statusTag = r.checkOutDate
+        ? `<span class="tag out">OUT</span>`
+        : `<span class="tag open">IN</span>`;
+
+      const p = toNumberOrZero(r.price);
+      const priceCell = p > 0 ? escapeHtml(String(p)) + " PKR" : "-";
+
+      tr.innerHTML = `
+        <td>
+          <div style="font-weight:1100">${escapeHtml(r.fullName)}</div>
+          ${r.phone ? `<div style="color:var(--muted);font-size:12px;margin-top:4px">☎ ${escapeHtml(r.phone)}</div>` : ``}
+          ${r.idNumber ? `<div style="color:var(--muted);font-size:12px;margin-top:4px">ID: ${escapeHtml(r.idNumber)}</div>` : ``}
+        </td>
+        <td>${escapeHtml(r.roomNumber)}</td>
+        <td>${statusTag}</td>
+        <td>${escapeHtml(formatDate(r.checkInDate))}</td>
+        <td>${escapeHtml(formatDate(r.checkOutDate))}</td>
+        <td>${priceCell}</td>
+        <td>${escapeHtml(r.notes || "-")}</td>
+        <td>${escapeHtml(r.customerReview || "-")}</td>
+        <td>
+          <div class="rightBtns" style="justify-content:flex-start">
+            <button class="smallBtn primary" title="Edit record">Edit</button>
+            <button class="smallBtn danger" title="Delete record">Delete</button>
+          </div>
+        </td>
+      `;
+
+      const [btnEdit, btnDel] = tr.querySelectorAll("button");
+      btnEdit.onclick = () => startEdit(r.id);
+      btnDel.onclick = () => deleteRecord(r.id);
+
+      // if still IN, show check-out button too
+      if (!r.checkOutDate) {
+        const actionCell = tr.querySelector("td:last-child .rightBtns");
+        const btnOut = document.createElement("button");
+        btnOut.className = "smallBtn good";
+        btnOut.textContent = "Check-out";
+        btnOut.onclick = () => checkOut(r.id);
+        actionCell.prepend(btnOut);
+      }
+
+      historyTbody.appendChild(tr);
+    }
+  }
+
+  // ===== Reviews Render =====
+  function renderReviews() {
+    // show reviews where customerReview is non-empty
+    const reviews = records
+      .filter(r => (r.customerReview || "").trim().length > 0)
+      .slice(0, 6);
+
+    reviewsCountPill.textContent = `${reviews.length} reviews`;
+
+    reviewsGrid.innerHTML = "";
+    if (reviews.length === 0) {
+      reviewsEmpty.style.display = "block";
+      return;
+    }
+    reviewsEmpty.style.display = "none";
+
+    for (const r of reviews) {
+      const div = document.createElement("div");
+      div.className = "review";
+      div.innerHTML = `
+        <div class="stars">★★★★★</div>
+        <div class="name">${escapeHtml(r.fullName)}</div>
+        <div class="txt">${escapeHtml(r.customerReview)}</div>
+      `;
+      reviewsGrid.appendChild(div);
+    }
+  }
+
+  // ===== Budget stats =====
+  function recalcStats() {
+    const total = records.reduce((sum, r) => sum + toNumberOrZero(r.price), 0);
+    const formatted = total.toFixed(2).replace(/\.00$/, "");
+    totalBudgetV.textContent = `PKR ${formatted}`;
+
+    const active = records.filter(r => !r.checkOutDate).length;
+    activeBudgetCount.textContent = active;
+    activeCountPill.textContent = `${active} active`;
+  }
+
+  // ===== CSV Export =====
+  function toCSV(rows) {
+    const headers = [
+      "id","fullName","phone","roomNumber","idNumber",
+      "checkInDate","checkOutDate","status","price","notes","customerReview","createdAt"
+    ];
+
+    const esc = (v) => {
+      const s = (v === null || v === undefined) ? "" : String(v);
+      const out = s.replace(/"/g, '""');
+      if (/[,"\n]/.test(out)) return `"${out}"`;
+      return out;
+    };
+
+    const lines = [
+      headers.join(","),
+      ...rows.map(r => headers.map(h => esc(r[h])).join(","))
+    ];
+    return lines.join("\n");
+  }
+
+  function downloadText(filename, text) {
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function exportCSV(which) {
+    const data = (which === "active") ? records.filter(r => !r.checkOutDate) : records;
+    const csv = toCSV(data);
+    downloadText(`hotel_${which}_export_${todayISO()}.csv`, csv);
+  }
+
+  // ===== Reset All =====
+  function resetAll() {
+    const ok = confirm("Reset ALL saved records on this device? This cannot be undone.");
+    if (!ok) return;
+    records = [];
+    saveAll(records);
+    setModeCheckIn();
+    renderActive();
+    renderHistoryIfVisible();
+    recalcStats();
+    renderReviews();
+  }
+
+  // ===== Helpers =====
+  function escapeHtml(str) {
+    const s = String(str ?? "");
+    return s
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  // ===== Events =====
+  tabBookings.onclick = () => setTab("bookings");
+  tabHistory.onclick = () => setTab("history");
+
+  [tabBookings, tabHistory].forEach(t => {
+    t.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") t.click();
+    });
+  });
+
+  btnCheckIn.onclick = addCheckInOrSaveEdit;
+  btnPrefill.onclick = useLatestGuest;
+  btnClearForm.onclick = () => { clearForm(); };
+
+  searchActive.addEventListener("input", renderActive);
+  searchHistory.addEventListener("input", renderHistory);
+
+  btnExport.onclick = () => exportCSV("active");
+  btnExportHistory.onclick = () => exportCSV("history");
+  btnResetAll.onclick = resetAll;
+
+  // ===== Init =====
+  checkInDate.value = todayISO();
+  recalcStats();
+  renderActive();
+  renderReviews();
+  setTab("bookings");
+</script>
+
+</body>
+</html>
